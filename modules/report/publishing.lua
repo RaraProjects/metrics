@@ -158,3 +158,12 @@ Report.Publishing.Catalog = function(playerName, trackable)
         Report.Publishing.Lock = false
     end
 end
+
+-- coroutine.sleep only pauses inside a task; called straight from a command or ImGui handler it returns immediately.
+for _, name in ipairs({ 'Overall', 'DamageByType', 'Catalog' }) do
+    local publish = Report.Publishing[name]
+    Report.Publishing[name] = function(...)
+        local args = { n = select('#', ...), ... }
+        ashita.tasks.oncef(1, function() publish(unpack(args, 1, args.n)) end)
+    end
+end
