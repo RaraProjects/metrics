@@ -9,15 +9,35 @@ Report.Publishing.ChatMode  = Ashita.Chat.Modes[1] -- Party
 -- The sleep is necessary because the chat can only accept inputs at a certain rate.
 
 ------------------------------------------------------------------------------------------------------
+-- Posts the report lines to chat one at a time. The lines and chat mode are fixed before the first
+-- line goes out, so a reset or chat mode change while posting does not alter the report.
+-- coroutine.sleep only pauses inside a task; called straight from a command or ImGui handler it returns immediately.
+------------------------------------------------------------------------------------------------------
+---@param lines string[]
+------------------------------------------------------------------------------------------------------
+Report.Publishing.Send = function(lines)
+    local prefix = Report.Publishing.ChatMode.Prefix
+
+    ashita.tasks.oncef(1, function()
+        for _, line in ipairs(lines) do
+            Ashita.Chat.AddToChat(prefix, line) coroutine.sleep(Report.Publishing.Delay)
+        end
+
+        Report.Publishing.Lock = false
+    end)
+end
+
+------------------------------------------------------------------------------------------------------
 -- Sends a report of total damage to game chat.
 ------------------------------------------------------------------------------------------------------
 Report.Publishing.Overall = function()
     if not Report.Publishing.Lock then
         Report.Publishing.Lock = true
+        local lines = { }
         local found = false
 
         -- Chat header.
-        Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "Total Damage and Accuracy") coroutine.sleep(Report.Publishing.Delay)
+        table.insert(lines, "Total Damage and Accuracy")
 
         local sortedDamage = DB.Lists.GetSortedDataDamage()
 
@@ -36,17 +56,17 @@ Report.Publishing.Overall = function()
                                        " (" .. tostring(playerPercent) .. "%) " ..
                                        "Acc: " .. tostring(playerAcc) .. "%"
 
-                    Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, chatString) coroutine.sleep(Report.Publishing.Delay)
+                    table.insert(lines, chatString)
                     found = true
                 end
             end
         end
 
         if not found then
-            Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "Nothing to report.") coroutine.sleep(Report.Publishing.Delay)
+            table.insert(lines, "Nothing to report.")
         end
 
-        Report.Publishing.Lock = false
+        Report.Publishing.Send(lines)
     end
 end
 
@@ -63,11 +83,12 @@ Report.Publishing.DamageByType = function(trackable)
 
     if not Report.Publishing.Lock then
         Report.Publishing.Lock = true
+        local lines = { }
         local found = false
         local suffix = DB.Trackable.SPELLS_HEALING and "" or " Damage"
 
         -- Header
-        Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "Total " .. tostring(trackable) .. tostring(suffix)) coroutine.sleep(Report.Publishing.Delay)
+        table.insert(lines, "Total " .. tostring(trackable) .. tostring(suffix))
 
         -- Loop through the data.
         local sortedDamage = DB.Lists.GetSortedDataDamage(trackable)
@@ -83,17 +104,17 @@ Report.Publishing.DamageByType = function(trackable)
                     local chatString = tostring(playerName) .. ": " .. tostring(playerDamage) .. " (" .. tostring(playerPercent) .. "%)"
                     found = true
 
-                    Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, chatString) coroutine.sleep(Report.Publishing.Delay)
+                    table.insert(lines, chatString)
                 end
 
             end
         end
 
         if not found then
-            Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "Nothing to report.") coroutine.sleep(Report.Publishing.Delay)
+            table.insert(lines, "Nothing to report.")
         end
 
-        Report.Publishing.Lock = false
+        Report.Publishing.Send(lines)
     end
 end
 
@@ -118,11 +139,12 @@ Report.Publishing.Catalog = function(playerName, trackable)
 
     if not Report.Publishing.Lock then
         Report.Publishing.Lock = true
+        local lines = { }
         local found = false
 
         -- Headers
-        Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, tostring(trackable) .. " for " .. tostring(playerName)) coroutine.sleep(Report.Publishing.Delay)
-        Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "WS: Total (Count) ~Average Min<Max") coroutine.sleep(Report.Publishing.Delay)
+        table.insert(lines, tostring(trackable) .. " for " .. tostring(playerName))
+        table.insert(lines, "WS: Total (Count) ~Average Min<Max")
 
         -- Loop through weaponskill data.
         local sortedCatalogDamage = DB.Lists.GetSortedPlayerCatalogDamage(playerName, trackable)
@@ -146,24 +168,15 @@ Report.Publishing.Catalog = function(playerName, trackable)
                                " "  .. tostring(min) ..
                                "<"  .. tostring(max)
 
-            Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, chatString) coroutine.sleep(Report.Publishing.Delay)
+            table.insert(lines, chatString)
 
             found = true
         end
 
         if not found then
-            Ashita.Chat.AddToChat(Report.Publishing.ChatMode.Prefix, "Nothing to report.") coroutine.sleep(Report.Publishing.Delay)
+            table.insert(lines, "Nothing to report.")
         end
 
-        Report.Publishing.Lock = false
-    end
-end
-
--- coroutine.sleep only pauses inside a task; called straight from a command or ImGui handler it returns immediately.
-for _, name in ipairs({ 'Overall', 'DamageByType', 'Catalog' }) do
-    local publish = Report.Publishing[name]
-    Report.Publishing[name] = function(...)
-        local args = { n = select('#', ...), ... }
-        ashita.tasks.oncef(1, function() publish(unpack(args, 1, args.n)) end)
+        Report.Publishing.Send(lines)
     end
 end
