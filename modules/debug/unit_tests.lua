@@ -18,6 +18,7 @@ Debug.Unit.Mob.PET =
 {
     name         = "Pet Name",
     id           = 2222222,
+    id_num       = 2222222,
     index        = 2222222,
     target_index = 2222222,
     spawn_flags  = Ashita.EntityType.PET,
@@ -29,6 +30,7 @@ Debug.Unit.Mob.ENEMY =
 {
     name         = "Enemy",
     id           = 3333333,
+    id_num       = 3333333,
     index        = 3333333,
     target_index = 3333333,
     spawn_flags  = Ashita.EntityType.MOB,
@@ -40,6 +42,7 @@ Debug.Unit.Mob.ENEMY_TWO =
 {
     name         = "Enemy Two",
     id           = 4444444,
+    id_num       = 4444444,
     index        = 4444444,
     target_index = 4444444,
     spawn_flags  = Ashita.EntityType.MOB,
@@ -51,6 +54,7 @@ Debug.Unit.Mob.PLAYER_TWO =
 {
     name         = "Player Two",
     id           = 5555555,
+    id_num       = 5555555,
     index        = 5555555,
     target_index = 5555555,
     pet_index    = 6666666,
@@ -63,6 +67,7 @@ Debug.Unit.Mob.PET_TWO =
 {
     name         = "Pet Two",
     id           = 6666666,
+    id_num       = 6666666,
     index        = 6666666,
     target_index = 6666666,
     spawn_flags  = Ashita.EntityType.PET,

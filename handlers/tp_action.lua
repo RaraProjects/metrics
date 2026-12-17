@@ -2,12 +2,8 @@
 
 H.TP = { }
 
-H.TP.SkillchainOpener    = nil
-H.TP.SkillchainOpenerPet = nil
-H.TP.SkillchainOpenTime  = 0
-H.TP.SkillchainWindow    = 10    -- Seconds a resonance stays open after the opening move.
-H.TP.SkillchainOpeningWS = nil
-H.TP.SkillchainStep      = 0
+H.TP.Skillchains      = { }     -- Open skillchain per target, keyed by the target's server id.
+H.TP.SkillchainWindow = 10      -- Seconds a resonance stays open after the opening move.
 
 local globalsInitialized = false
 
@@ -223,12 +219,58 @@ local weaponskillParse = function(actionData, actorMob, targetMob, wsName, wsID,
 end
 
 -- ------------------------------------------------------------------------------------------------------
+-- Records a skillchain opener on a target. Each target has its own resonance, so a move on one mob
+-- does not replace the opener on another.
+-- ------------------------------------------------------------------------------------------------------
+---@param targetMob  table
+---@param playerName string
+---@param petName?   string
+---@param wsName     string
+-- ------------------------------------------------------------------------------------------------------
+H.TP.SkillchainOpen = function(targetMob, playerName, petName, wsName)
+    if not targetMob or not targetMob.id_num then
+        return nil
+    end
+
+    local now = Socket.gettime()
+
+    for targetId, chain in pairs(H.TP.Skillchains) do
+        if now - chain.time > H.TP.SkillchainWindow then
+            H.TP.Skillchains[targetId] = nil
+        end
+    end
+
+    H.TP.Skillchains[targetMob.id_num] =
+    {
+        opener    = playerName,
+        openerPet = petName,
+        ws        = wsName,
+        step      = 1,
+        time      = now,
+    }
+end
+
+-- ------------------------------------------------------------------------------------------------------
+-- Advances the skillchain step on a target.
+-- ------------------------------------------------------------------------------------------------------
+---@param targetMob table
+-- ------------------------------------------------------------------------------------------------------
+H.TP.SkillchainAdvance = function(targetMob)
+    local chain = targetMob and targetMob.id_num and H.TP.Skillchains[targetMob.id_num]
+
+    if chain then
+        chain.step = chain.step + 1
+    end
+end
+
+-- ------------------------------------------------------------------------------------------------------
 -- Increments skillchain counts.
 -- ------------------------------------------------------------------------------------------------------
----@param audits table
----@param scName string
+---@param audits    table
+---@param scName    string
+---@param targetMob table   the mob the skillchain landed on.
 -- ------------------------------------------------------------------------------------------------------
-local skillchainHit = function(audits, scName)
+local skillchainHit = function(audits, scName, targetMob)
     -- Total Attempts
     data.Update(updateMode.INC, 1, audits, trackables.SKILLCHAIN, metrics.ATTEMPTS_ON_USE)
     catalog.UpdateMetric(updateMode.INC, 1, audits, trackables.SKILLCHAIN, scName, metrics.ATTEMPTS_ON_USE)
@@ -242,16 +284,15 @@ local skillchainHit = function(audits, scName)
     catalog.UpdateMetric(updateMode.INC, 1, audits, trackables.SKILLCHAIN, scName, metrics.SKILLCHAIN_CLOSED)
 
     -- Credit to skillchain opener (except for multistep skillchains). Openers the addon cannot see (spells,
-    -- blood pacts, players outside the party) leave a stale opener behind, so it must be inside the window.
-    local isOpenerCurrent = H.TP.SkillchainOpener ~= nil
-                            and Socket.gettime() - H.TP.SkillchainOpenTime <= H.TP.SkillchainWindow
+    -- blood pacts, players outside the party) leave no record or a stale one, so it must be inside the window.
+    local chain = targetMob and targetMob.id_num and H.TP.Skillchains[targetMob.id_num]
 
-    if H.TP.SkillchainStep <= 2 and isOpenerCurrent then
+    if chain and chain.step <= 2 and Socket.gettime() - chain.time <= H.TP.SkillchainWindow then
         local scAudits =
         {
-            player_name = H.TP.SkillchainOpener,
+            player_name = chain.opener,
             target_name = audits.target_name,
-            pet_name    = H.TP.SkillchainOpenerPet,
+            pet_name    = chain.openerPet,
         }
 
         data.Update(updateMode.INC, 1, scAudits, trackables.SKILLCHAIN, metrics.SKILLCHAIN_OPENED)
@@ -294,7 +335,7 @@ local weaponskillWrapUp = function(actorMob, targetMob, damage, wsName, scName, 
     end
 
     if scName ~= DB.Enum.DEBUG then
-        skillchainHit(audits, scName)
+        skillchainHit(audits, scName, targetMob)
     end
 
     return tp
@@ -355,6 +396,7 @@ H.TP.Action = function(action, actorMob, logOffense)
     local isUseHit      = false
     local isUseNoDamage = true
     local isUseMpDrain  = false
+    local openTarget    = nil
 
     for _, target in ipairs(action.targets) do
         targetMob = mobs.GetMobByID(target.id) or { name = DB.Enum.DEBUG }
@@ -370,11 +412,13 @@ H.TP.Action = function(action, actorMob, logOffense)
                 return H.Ability.Action(action, actorMob, true)
             end
 
-            -- Check for skillchains
-            scDamage, scName = H.TP.SkillchainParse(actionData, actorMob, targetMob, wsName)
-
             -- Need to calculate WS damage here to account for AOE weaponskills
             local result = weaponskillParse(actionData, actorMob, targetMob, wsName, wsID)
+
+            -- Check for skillchains. A resonance forms only on the first target, and not on a miss.
+            openTarget = openTarget or targetMob
+            scDamage, scName = H.TP.SkillchainParse(actionData, actorMob, targetMob, wsName, nil,
+                                                    openTarget == targetMob and not result.noDamage)
 
             tpDamage = tpDamage + result.damage
 
@@ -512,8 +556,9 @@ H.TP.MonsterAction = function(action, actorMob, logOffense)
     local isUseHit      = false
     local isUseNoDamage = true
     local targetMob     = { }
-    local scStep        = H.TP.SkillchainStep
     local scTargetMob   = nil
+    local firstTarget   = nil
+    local isFirstHit    = false
 
     for _, target in ipairs(action.targets) do
         targetMob = mobs.GetMobByID(target.id) or { name = DB.Enum.DEBUG }
@@ -548,6 +593,11 @@ H.TP.MonsterAction = function(action, actorMob, logOffense)
                 -- Need to calculate WS damage here to account for AOE weaponskills.
                 local result = weaponskillParse(actionData, actorMob, targetMob, skillName, actionID, ownerMob)
 
+                if not firstTarget then
+                    firstTarget = targetMob
+                    isFirstHit  = not result.noDamage
+                end
+
                 tpDamage = tpDamage + result.damage
 
                 -- No Damage: The "use: level is only no damage if all of the target checks are no damage.
@@ -559,19 +609,13 @@ H.TP.MonsterAction = function(action, actorMob, logOffense)
         end
     end
 
-    -- One close per move, however many targets it hit. Opening is limited to moves that dealt damage and carry
-    -- skillchain properties -- BST jug abilities have none and would otherwise clear the opener.
-    if scName ~= DB.Enum.DEBUG then
-        H.TP.SkillchainStep = scStep + 1
-    elseif not isUseNoDamage and Res.Pets.SkillchainCapable[actionID] then
-        H.TP.SkillchainOpener    = ownerMob and ownerMob.name or actorMob.name
-        H.TP.SkillchainOpenerPet = nil
-        H.TP.SkillchainOpenTime  = Socket.gettime()
-        H.TP.SkillchainOpeningWS = skillName
-        H.TP.SkillchainStep      = 1
-
+    -- Opening is limited to moves that carry skillchain properties -- BST jug abilities have none and would
+    -- otherwise clear the opener. A resonance forms only on the move's first target, and not on a miss.
+    if scName == DB.Enum.DEBUG and isFirstHit and Res.Pets.SkillchainCapable[actionID] then
         if ownerMob then
-            H.TP.SkillchainOpenerPet = actorMob.name
+            H.TP.SkillchainOpen(firstTarget, ownerMob.name, actorMob.name, skillName)
+        else
+            H.TP.SkillchainOpen(firstTarget, actorMob.name, nil, skillName)
         end
     end
 
@@ -584,7 +628,7 @@ H.TP.MonsterAction = function(action, actorMob, logOffense)
     end
 
     if scName ~= DB.Enum.DEBUG then
-        skillchainHit(getAudits(actorMob, ownerMob, scTargetMob), scName)
+        skillchainHit(getAudits(actorMob, ownerMob, scTargetMob), scName, scTargetMob)
     end
 
     -- Update the battle log. -1 is a formatting flag for the battle log.
@@ -632,11 +676,7 @@ H.TP.SkillchainParse = function(actionData, actorMob, targetMob, wsName, ownerMo
 
     if not scName then
         if canOpen then
-            H.TP.SkillchainOpener    = playerName
-            H.TP.SkillchainOpenerPet = petName
-            H.TP.SkillchainOpenTime  = Socket.gettime()
-            H.TP.SkillchainOpeningWS = wsName
-            H.TP.SkillchainStep      = 1
+            H.TP.SkillchainOpen(targetMob, playerName, petName, wsName)
         end
 
         return 0, DB.Enum.DEBUG
@@ -652,7 +692,7 @@ H.TP.SkillchainParse = function(actionData, actorMob, targetMob, wsName, ownerMo
     local scDamage = actionData.add_effect_param
 
     offense.CatalogHit(audits, trackables.SKILLCHAIN, scDamage, scName)
-    H.TP.SkillchainStep = H.TP.SkillchainStep + 1
+    H.TP.SkillchainAdvance(targetMob)
 
     return scDamage, scName
 end
