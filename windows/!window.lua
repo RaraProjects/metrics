@@ -56,19 +56,22 @@ function Window:New(initSettings)
         self.CheckPosition()
         self.SetScaling()
 
+        -- Pushed before Begin so the window frame (background, title bar, border) takes the theme.
+        WindowManager.SetThemeElements()
+
         if UI.Begin(title, isVisible, flags) then
             self.UpdateSettings()
             self.SetLegacyScaling()
-
-            WindowManager.SetThemeElements()
 
             if content and type(content) == 'function' then
                 content()
             end
 
             self.SetLegacyScaling(globalScaling)
-            UI.End()
         end
+
+        -- End() pairs with every Begin(), including the collapsed/clipped case.
+        UI.End()
 
         WindowManager.PopThemeElements()
         self.SetScaling(globalScaling)

@@ -56,32 +56,34 @@ end
 themeHandler.SetThemeElements = function(style)
     local themeResources = themeHandler.resources
 
-    if not themeHandler.isSet then
-        -- Default
-        if style == 0 then
-            themeHandler.ApplyCustomTheme(themeResources.Default)
-            themeHandler.tableRowBg = { 0.18, 0.20, 0.23, 1.00 }
-
-        -- Dark
-        elseif style == 1 then
-            UI.StyleColorsDark()
-            themeHandler.tableRowBg = { 0.06, 0.06, 0.06, 1.00 }
-
-        -- Light (Not Used)
-        elseif style == 2 then
-            UI.StyleColorsLight()
-
-        -- Classic
-        elseif style == 3 then
-            UI.StyleColorsClassic()
-            themeHandler.tableRowBg = { 0.00, 0.00, 0.00, 1.00 }
-
-        else
-            themeHandler.ApplyCustomTheme(themeResources.Default)
-        end
-
-        themeHandler.isSet = true
+    -- Custom themes are per-frame style pushes, so they must be re-applied for every window.
+    if style ~= 1 and style ~= 2 and style ~= 3 then
+        themeHandler.ApplyCustomTheme(themeResources.Default)
+        themeHandler.tableRowBg = { 0.18, 0.20, 0.23, 1.00 }
+        return
     end
+
+    -- StyleColors* overwrite the global ImGui style, so they only run once per theme change.
+    if themeHandler.isSet then
+        return
+    end
+
+    -- Dark
+    if style == 1 then
+        UI.StyleColorsDark()
+        themeHandler.tableRowBg = { 0.06, 0.06, 0.06, 1.00 }
+
+    -- Light (Not Used)
+    elseif style == 2 then
+        UI.StyleColorsLight()
+
+    -- Classic
+    elseif style == 3 then
+        UI.StyleColorsClassic()
+        themeHandler.tableRowBg = { 0.00, 0.00, 0.00, 1.00 }
+    end
+
+    themeHandler.isSet = true
 end
 
 ------------------------------------------------------------------------------------------------------
