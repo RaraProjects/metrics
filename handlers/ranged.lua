@@ -111,10 +111,6 @@ H.Ranged.Message = function(audits, damage, messageId, rangedTypeOverall, ownerM
         H.Offense.Miss(audits, DB.Trackable.RANGED_TRUE_STRIKE)
         H.Offense.UpdateRecentAccuracy(audits, true, ownerMob)
 
-    -- PUP Ranged Attack
-    elseif messageId == Ashita.Message.WEAPONSKILL_DAMAGE then
-        H.Offense.Hit(audits, rangedTypeOverall, damage)
-
     elseif messageId == Ashita.Message.RANGE_MISS then
         H.Offense.Miss(audits, rangedTypeOverall)
         H.Offense.Miss(audits, DB.Trackable.RANGED_SQUARE_HIT)
@@ -149,6 +145,11 @@ H.Ranged.Message = function(audits, damage, messageId, rangedTypeOverall, ownerM
     elseif messageId == Ashita.Message.WEAPONSKILL_DAMAGE then
         H.Offense.Hit(audits, rangedTypeOverall, damage)
         H.Offense.UpdateRecentAccuracy(audits, true, ownerMob)
+
+    -- PUP Ranged Attack miss.
+    elseif messageId == Ashita.Message.WEAPONSKILL_MISS then
+        H.Offense.Miss(audits, rangedTypeOverall)
+        H.Offense.UpdateRecentAccuracy(audits, false, ownerMob)
 
     else
         local errorMessage = string.format("Player {%s} had unhandled ranged message: {%d}.", audits.player_name, messageId or 0)

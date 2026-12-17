@@ -378,13 +378,14 @@ Overview.Parse.Pets = function()
     local width     = Column.Widths.Standard
     local trackable = DB.Trackable.PET_OVERALL
 
-    if UI.BeginTable("Pets", 7, Focus.TableFlags) then
+    if UI.BeginTable("Pets", 8, Focus.TableFlags) then
         UI.TableSetupColumn("Pet",      colFlags, nameWidth)
         UI.TableSetupColumn("Damage",   colFlags, width)
         UI.TableSetupColumn("%Party",   colFlags, width)
         UI.TableSetupColumn("Accuracy", colFlags, width)
         UI.TableSetupColumn("%Player",  colFlags, width)
         UI.TableSetupColumn("%Melee",   colFlags, width)
+        UI.TableSetupColumn("%Ranged",  colFlags, width)
         UI.TableSetupColumn("%TP Move", colFlags, width)
         UI.TableHeadersRow()
 
@@ -405,6 +406,7 @@ Overview.Parse.Pets = function()
                     UI.TableNextColumn() Column.Acc.ByType(playerName, DB.Trackable.PET_MELEE_DISCRETE)
                     UI.TableNextColumn() UI.TextColored(Res.Colors.Basic.DIM, "---")
                     UI.TableNextColumn() Column.Damage.ByType(playerName, DB.Trackable.PET_MELEE_OVERALL, nil, nil, true)
+                    UI.TableNextColumn() Column.Damage.ByType(playerName, DB.Trackable.PET_RANGED_OVERALL, nil, nil, true)
                     UI.TableNextColumn() Column.Damage.ByType(playerName, DB.Trackable.PET_TP, nil, nil, true)
                     WindowManager.TableRowColor(1)
                     row = row + 1
@@ -423,6 +425,7 @@ Overview.Parse.Pets = function()
                         UI.TableNextColumn() Column.Acc.ByTypePet(playerName, petName, DB.Trackable.PET_MELEE_DISCRETE)
                         UI.TableNextColumn() Column.Damage.PetByType(playerName, petName, trackable, true)
                         UI.TableNextColumn() Column.Damage.PetByType(playerName, petName, DB.Trackable.PET_MELEE_OVERALL, true)
+                        UI.TableNextColumn() Column.Damage.PetByType(playerName, petName, DB.Trackable.PET_RANGED_OVERALL, true)
                         UI.TableNextColumn() Column.Damage.PetByType(playerName, petName, DB.Trackable.PET_TP, true)
                         WindowManager.TableRowColor(0)
                     end
@@ -433,6 +436,7 @@ Overview.Parse.Pets = function()
         if row == 1 then
             UI.TableNextRow()
             UI.TableNextColumn() UI.Text("No data")
+            UI.TableNextColumn() UI.TextColored(Res.Colors.Basic.DIM, "---")
             UI.TableNextColumn() UI.TextColored(Res.Colors.Basic.DIM, "---")
             UI.TableNextColumn() UI.TextColored(Res.Colors.Basic.DIM, "---")
             UI.TableNextColumn() UI.TextColored(Res.Colors.Basic.DIM, "---")
