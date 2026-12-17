@@ -1,5 +1,25 @@
 Res.Pets = { }
 
+-- Pet TP moves that can open a skillchain, keyed by mob skill id -- what the action packet carries.
+-- monster_abilities.lua lists these moves a second time under their ability ids, where BST pet
+-- abilities also carry skillchain properties; those ids never reach this table.
+-- Charmed pets can open too, but their skills are ordinary mob skills and are not listed here.
+Res.Pets.SkillchainCapable =
+{
+    [1940] = true,  -- Chimera Ripper
+    [1941] = true,  -- String Clipper
+    [1942] = true,  -- Arcuballista
+    [1943] = true,  -- Slapstick
+    [2065] = true,  -- Cannibal Blade
+    [2066] = true,  -- Daze
+    [2067] = true,  -- Knockout
+    [2299] = true,  -- Bone Crusher
+    [2300] = true,  -- Armor Piercer
+    [2301] = true,  -- Magic Mortar
+    [2743] = true,  -- String Shredder
+    [2744] = true,  -- Armor Shatterer
+}
+
 -- Based off of job_abilities.lua from Windower.
 Res.Pets.BloodPactRage =
 {

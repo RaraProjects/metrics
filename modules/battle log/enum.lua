@@ -40,6 +40,7 @@ Blog.ActionType =
     MOB_SPELL       = "Mob Spell",
     PET_COMMAND     = "Pet Command",
     PET_MELEE       = "Pet Melee",
+    PET_RANGED      = "Pet Ranged",
     PET_TP          = "Pet Weaponskill",
     PHANTOM_ROLL    = "Phantom_Rolls",
     PLAYER_DEATH    = "Death",

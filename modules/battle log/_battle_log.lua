@@ -200,6 +200,7 @@ Blog.ShowAction = function(actionFlag)
         [ Blog.ActionType.MOB_SPELL       ] = Blog.Settings.Show_Mob_Spells,
         [ Blog.ActionType.PET_COMMAND     ] = Blog.Settings.Show_Pet_Command,
         [ Blog.ActionType.PET_MELEE       ] = Blog.Settings.Show_Pet_Melee,
+        [ Blog.ActionType.PET_RANGED      ] = Blog.Settings.Show_Pet_Ranged,
         [ Blog.ActionType.PET_TP          ] = Blog.Settings.Show_Pet_TP,
         [ Blog.ActionType.PLAYER_DEATH    ] = Blog.Settings.Show_Player_Deaths,
         [ Blog.ActionType.PHANTOM_ROLL    ] = Blog.Settings.Show_Phantom_Roll,

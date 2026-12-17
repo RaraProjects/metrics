@@ -18,6 +18,7 @@ Blog.Config.Defaults = T{               -- Default values that populate the Metr
     Show_Mob_Deaths       = true,
     Show_Pet_Command      = false,
     Show_Pet_Melee        = false,
+    Show_Pet_Ranged       = false,
     Show_Pet_TP           = true,
     Show_Phantom_Roll     = false,
     Show_Player_Deaths    = true,
@@ -124,6 +125,7 @@ Blog.Config.ColumnSettings = function()
         UI.TableSetupColumn('Col 3', colFlags, width)
 
         UI.TableNextColumn() widgets.ToggleCheckbox('Melee',        Blog.Settings, 'Show_Pet_Melee')
+        UI.TableNextColumn() widgets.ToggleCheckbox('Ranged',       Blog.Settings, 'Show_Pet_Ranged')
         UI.TableNextColumn() widgets.ToggleCheckbox('TP/Abilities', Blog.Settings, 'Show_Pet_TP')
         UI.TableNextColumn() widgets.ToggleCheckbox('Commands',     Blog.Settings, 'Show_Pet_Command')
         UI.EndTable()
