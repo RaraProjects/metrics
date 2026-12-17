@@ -1,60 +1,62 @@
 local themes = { }
 
+-- ImGui color indexes shift between ImGui versions, so use the enums Ashita defines. The renamed
+-- Tab*/NavHighlight slots point at their 4.30+ replacements.
 themes.Elements =
 {
-    ImGuiCol_Text                  = 0;
-    ImGuiCol_TextDisabled          = 1;
-    ImGuiCol_WindowBg              = 2; -- Background of normal windows
-    ImGuiCol_ChildBg               = 3; -- Background of child windows
-    ImGuiCol_PopupBg               = 4; -- Background of popups, menus, tooltips windows
-    ImGuiCol_Border                = 5;
-    ImGuiCol_BorderShadow          = 6;
-    ImGuiCol_FrameBg               = 7; -- Background of checkbox, radio button, plot, slider, text input
-    ImGuiCol_FrameBgHovered        = 8;
-    ImGuiCol_FrameBgActive         = 9;
-    ImGuiCol_TitleBg               = 10;
-    ImGuiCol_TitleBgActive         = 11;
-    ImGuiCol_TitleBgCollapsed      = 12;
-    ImGuiCol_MenuBarBg             = 13;
-    ImGuiCol_ScrollbarBg           = 14;
-    ImGuiCol_ScrollbarGrab         = 15;
-    ImGuiCol_ScrollbarGrabHovered  = 16;
-    ImGuiCol_ScrollbarGrabActive   = 17;
-    ImGuiCol_CheckMark             = 18;
-    ImGuiCol_SliderGrab            = 19;
-    ImGuiCol_SliderGrabActive      = 20;
-    ImGuiCol_Button                = 21;
-    ImGuiCol_ButtonHovered         = 22;
-    ImGuiCol_ButtonActive          = 23;
-    ImGuiCol_Header                = 24; -- Header* colors are used for CollapsingHeader, TreeNode, Selectable, MenuItem
-    ImGuiCol_HeaderHovered         = 25;
-    ImGuiCol_HeaderActive          = 26;
-    ImGuiCol_Separator             = 27;
-    ImGuiCol_SeparatorHovered      = 28;
-    ImGuiCol_SeparatorActive       = 29;
-    ImGuiCol_ResizeGrip            = 30;
-    ImGuiCol_ResizeGripHovered     = 31;
-    ImGuiCol_ResizeGripActive      = 32;
-    ImGuiCol_Tab                   = 33;
-    ImGuiCol_TabHovered            = 34;
-    ImGuiCol_TabActive             = 35;
-    ImGuiCol_TabUnfocused          = 36;
-    ImGuiCol_TabUnfocusedActive    = 37;
-    ImGuiCol_PlotLines             = 38;
-    ImGuiCol_PlotLinesHovered      = 39;
-    ImGuiCol_PlotHistogram         = 40;
-    ImGuiCol_PlotHistogramHovered  = 41;
-    ImGuiCol_TableHeaderBg         = 42; -- Table header background
-    ImGuiCol_TableBorderStrong     = 43; -- Table outer and header borders (prefer using Alpha=1.0 here)
-    ImGuiCol_TableBorderLight      = 44; -- Table inner borders (prefer using Alpha=1.0 here)
-    ImGuiCol_TableRowBg            = 45; -- Table row background (even rows)
-    ImGuiCol_TableRowBgAlt         = 46; -- Table row background (odd rows)
-    ImGuiCol_TextSelectedBg        = 47;
-    ImGuiCol_DragDropTarget        = 48;
-    ImGuiCol_NavHighlight          = 49; -- Gamepad/keyboard: current highlighted item
-    ImGuiCol_NavWindowingHighlight = 50; -- Highlight window when using CTRL+TAB
-    ImGuiCol_NavWindowingDimBg     = 51; -- Darken/colorize entire screen behind the CTRL+TAB window list, when active
-    ImGuiCol_ModalWindowDimBg      = 52; -- Darken/colorize entire screen behind a modal window, when one is active
+    ImGuiCol_Text                  = ImGuiCol_Text;
+    ImGuiCol_TextDisabled          = ImGuiCol_TextDisabled;
+    ImGuiCol_WindowBg              = ImGuiCol_WindowBg; -- Background of normal windows
+    ImGuiCol_ChildBg               = ImGuiCol_ChildBg; -- Background of child windows
+    ImGuiCol_PopupBg               = ImGuiCol_PopupBg; -- Background of popups, menus, tooltips windows
+    ImGuiCol_Border                = ImGuiCol_Border;
+    ImGuiCol_BorderShadow          = ImGuiCol_BorderShadow;
+    ImGuiCol_FrameBg               = ImGuiCol_FrameBg; -- Background of checkbox, radio button, plot, slider, text input
+    ImGuiCol_FrameBgHovered        = ImGuiCol_FrameBgHovered;
+    ImGuiCol_FrameBgActive         = ImGuiCol_FrameBgActive;
+    ImGuiCol_TitleBg               = ImGuiCol_TitleBg;
+    ImGuiCol_TitleBgActive         = ImGuiCol_TitleBgActive;
+    ImGuiCol_TitleBgCollapsed      = ImGuiCol_TitleBgCollapsed;
+    ImGuiCol_MenuBarBg             = ImGuiCol_MenuBarBg;
+    ImGuiCol_ScrollbarBg           = ImGuiCol_ScrollbarBg;
+    ImGuiCol_ScrollbarGrab         = ImGuiCol_ScrollbarGrab;
+    ImGuiCol_ScrollbarGrabHovered  = ImGuiCol_ScrollbarGrabHovered;
+    ImGuiCol_ScrollbarGrabActive   = ImGuiCol_ScrollbarGrabActive;
+    ImGuiCol_CheckMark             = ImGuiCol_CheckMark;
+    ImGuiCol_SliderGrab            = ImGuiCol_SliderGrab;
+    ImGuiCol_SliderGrabActive      = ImGuiCol_SliderGrabActive;
+    ImGuiCol_Button                = ImGuiCol_Button;
+    ImGuiCol_ButtonHovered         = ImGuiCol_ButtonHovered;
+    ImGuiCol_ButtonActive          = ImGuiCol_ButtonActive;
+    ImGuiCol_Header                = ImGuiCol_Header; -- Header* colors are used for CollapsingHeader, TreeNode, Selectable, MenuItem
+    ImGuiCol_HeaderHovered         = ImGuiCol_HeaderHovered;
+    ImGuiCol_HeaderActive          = ImGuiCol_HeaderActive;
+    ImGuiCol_Separator             = ImGuiCol_Separator;
+    ImGuiCol_SeparatorHovered      = ImGuiCol_SeparatorHovered;
+    ImGuiCol_SeparatorActive       = ImGuiCol_SeparatorActive;
+    ImGuiCol_ResizeGrip            = ImGuiCol_ResizeGrip;
+    ImGuiCol_ResizeGripHovered     = ImGuiCol_ResizeGripHovered;
+    ImGuiCol_ResizeGripActive      = ImGuiCol_ResizeGripActive;
+    ImGuiCol_Tab                   = ImGuiCol_Tab;
+    ImGuiCol_TabHovered            = ImGuiCol_TabHovered;
+    ImGuiCol_TabActive             = ImGuiCol_TabSelected;
+    ImGuiCol_TabUnfocused          = ImGuiCol_TabDimmed;
+    ImGuiCol_TabUnfocusedActive    = ImGuiCol_TabDimmedSelected;
+    ImGuiCol_PlotLines             = ImGuiCol_PlotLines;
+    ImGuiCol_PlotLinesHovered      = ImGuiCol_PlotLinesHovered;
+    ImGuiCol_PlotHistogram         = ImGuiCol_PlotHistogram;
+    ImGuiCol_PlotHistogramHovered  = ImGuiCol_PlotHistogramHovered;
+    ImGuiCol_TableHeaderBg         = ImGuiCol_TableHeaderBg; -- Table header background
+    ImGuiCol_TableBorderStrong     = ImGuiCol_TableBorderStrong; -- Table outer and header borders (prefer using Alpha=1.0 here)
+    ImGuiCol_TableBorderLight      = ImGuiCol_TableBorderLight; -- Table inner borders (prefer using Alpha=1.0 here)
+    ImGuiCol_TableRowBg            = ImGuiCol_TableRowBg; -- Table row background (even rows)
+    ImGuiCol_TableRowBgAlt         = ImGuiCol_TableRowBgAlt; -- Table row background (odd rows)
+    ImGuiCol_TextSelectedBg        = ImGuiCol_TextSelectedBg;
+    ImGuiCol_DragDropTarget        = ImGuiCol_DragDropTarget;
+    ImGuiCol_NavHighlight          = ImGuiCol_NavCursor; -- Gamepad/keyboard: current highlighted item
+    ImGuiCol_NavWindowingHighlight = ImGuiCol_NavWindowingHighlight; -- Highlight window when using CTRL+TAB
+    ImGuiCol_NavWindowingDimBg     = ImGuiCol_NavWindowingDimBg; -- Darken/colorize entire screen behind the CTRL+TAB window list, when active
+    ImGuiCol_ModalWindowDimBg      = ImGuiCol_ModalWindowDimBg; -- Darken/colorize entire screen behind a modal window, when one is active
 }
 
 themes.Default =
